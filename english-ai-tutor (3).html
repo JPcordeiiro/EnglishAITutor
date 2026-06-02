@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>English AI Tutor</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/dist/tabler-icons.min.css">
+<style>
+:root{--bg:#fff;--bg2:#f5f5f3;--bg3:#ebebea;--txt:#1a1a18;--txt2:#6b6b67;--txt3:#a0a09b;--border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);--ac:#185FA5;--ac-bg:#E6F1FB;--ac-txt:#0C447C;--gn:#3B6D11;--gn-bg:#EAF3DE;--gn-txt:#27500A;--am:#854F0B;--am-bg:#FAEEDA;--am-txt:#633806;--rd:#A32D2D;--rd-bg:#FCEBEB;--rd-txt:#791F1F;--gy-bg:#F1EFE8;--gy-txt:#444441;--r:8px;--rl:12px;--sh:0 1px 3px rgba(0,0,0,0.06);--pu:#534AB7;--pu-bg:#EEEDFE;--pu-txt:#3C3489}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;--txt:#f0ede8;--txt2:#a0a09b;--txt3:#6b6b67;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);--ac:#378ADD;--ac-bg:#0c2c4a;--ac-txt:#85B7EB;--gn:#97C459;--gn-bg:#1a2e0a;--gn-txt:#C0DD97;--am:#EF9F27;--am-bg:#2e1e04;--am-txt:#FAC775;--rd:#F09595;--rd-bg:#2e0a0a;--rd-txt:#F7C1C1;--gy-bg:#2c2c2a;--gy-txt:#D3D1C7;--sh:0 1px 3px rgba(0,0,0,0.3);--pu:#AFA9EC;--pu-bg:#1e1c3a;--pu-txt:#CECBF6}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg3);color:var(--txt);font-size:15px;line-height:1.5;display:flex;justify-content:center;align-items:flex-start;min-height:100%}
+.app{width:100%;max-width:430px;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;position:relative;box-shadow:var(--sh)}
+.screen{display:none;flex-direction:column;flex:1}.screen.active{display:flex}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0;background:var(--bg);position:sticky;top:0;z-index:10}
+.topbar-title{font-size:16px;font-weight:600}
+.scroll{flex:1;overflow-y:auto;padding:14px 16px 16px;-webkit-overflow-scrolling:touch}
+.nav{display:flex;border-top:0.5px solid var(--border);background:var(--bg);flex-shrink:0;position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 0 8px;gap:3px;cursor:pointer;color:var(--txt3);font-size:10px;border:none;background:transparent;font-family:inherit;transition:color .15s}
+.nav-btn.on{color:var(--ac)}.nav-btn i{font-size:22px}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.02em}
+.b-blue{background:var(--ac-bg);color:var(--ac-txt)}.b-green{background:var(--gn-bg);color:var(--gn-txt)}.b-amber{background:var(--am-bg);color:var(--am-txt)}.b-red{background:var(--rd-bg);color:var(--rd-txt)}.b-gray{background:var(--gy-bg);color:var(--gy-txt)}.b-purple{background:var(--pu-bg);color:var(--pu-txt)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh)}
+.sm{background:var(--bg2);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:8px}.row-b{display:flex;align-items:center;justify-content:space-between}
+.stat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.scard{background:var(--bg2);border-radius:var(--r);padding:10px 12px}
+.slabel{font-size:12px;color:var(--txt2);margin-bottom:2px}.sval{font-size:22px;font-weight:600}.ssub{font-size:11px;color:var(--txt3)}
+.pbar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin:6px 0}.pfill{height:100%;background:var(--ac);border-radius:2px;transition:width .5s ease}
+.sec{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;margin-top:4px}
+.divider{height:0.5px;background:var(--border);margin:12px 0}
+.btn-p{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);color:#fff;border:none;border-radius:var(--r);padding:13px 16px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:8px;font-family:inherit;transition:opacity .15s,transform .1s}
+.btn-p:active{transform:scale(.98);opacity:.9}.btn-p:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-o{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--bg2);color:var(--txt);border:0.5px solid var(--border2);border-radius:var(--r);padding:12px 16px;font-size:14px;cursor:pointer;width:100%;margin-top:8px;font-family:inherit;transition:background .15s}
+.btn-o:active{background:var(--bg3)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg2);border:0.5px solid var(--border);border-radius:20px;padding:7px 13px;font-size:13px;color:var(--txt2);cursor:pointer;margin:3px;transition:all .15s;font-family:inherit}
+.chip.on{background:var(--ac-bg);color:var(--ac-txt);border-color:transparent;font-weight:600}
+.word{cursor:pointer;border-bottom:2px dotted var(--ac);display:inline;transition:background .1s}
+.word:hover,.word:active{background:var(--ac-bg);border-radius:2px}
+.word.saved-green{border-bottom-color:var(--gn);border-bottom-style:solid}
+.word.saved-amber{border-bottom-color:var(--am);border-bottom-style:solid}
+.word.saved-red{border-bottom-color:var(--rd);border-bottom-style:solid}
+.vote-row{display:flex;gap:6px;margin-top:8px}
+.vbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;padding:10px 4px;border-radius:var(--r);border:0.5px solid var(--border);background:var(--bg2);cursor:pointer;font-family:inherit;transition:transform .1s}
+.vbtn:active{transform:scale(.95)}
+.fc{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;text-align:center;cursor:pointer;margin-bottom:12px;box-shadow:var(--sh);transition:transform .15s}
+.fc:active{transform:scale(.98)}
+.qa-opt{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:13px 16px;margin-bottom:8px;cursor:pointer;font-size:14px;line-height:1.5;transition:background .15s,border-color .15s}
+.qa-opt:hover{border-color:var(--border2)}.qa-opt.correct{background:var(--gn-bg);border-color:var(--gn);color:var(--gn-txt)}.qa-opt.wrong{background:var(--rd-bg);border-color:var(--rd);color:var(--rd-txt)}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.txt-body{font-size:15px;line-height:2;color:var(--txt)}
+.msg-ai{background:var(--bg2);border-radius:12px 12px 12px 4px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.7;color:var(--txt)}
+.msg-user{background:var(--ac-bg);border-radius:12px 12px 4px 12px;padding:12px 14px;margin-bottom:8px;font-size:14px;line-height:1.7;color:var(--ac-txt);margin-left:24px}
+textarea,input[type=text],input[type=password]{width:100%;border:0.5px solid var(--border2);border-radius:var(--r);padding:11px 13px;font-size:14px;font-family:inherit;background:var(--bg);color:var(--txt);line-height:1.6;outline:none;transition:border-color .15s;-webkit-appearance:none}
+textarea:focus,input[type=text]:focus,input[type=password]:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(24,95,165,.12)}
+textarea{resize:none}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0}.step-dot.on{background:var(--ac)}
+.loading-dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--txt3);margin:0 2px;animation:blink 1.2s infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s}.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.icon-box{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.api-notice{background:var(--am-bg);border:0.5px solid var(--am);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--am-txt);line-height:1.6}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+.drop-zone{border:1.5px dashed var(--border2);border-radius:var(--rl);padding:24px 16px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg2)}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--ac);background:var(--ac-bg)}
+.drop-zone input{display:none}
+.pod-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh);cursor:pointer;transition:border-color .15s}
+.pod-card:hover{border-color:var(--border2)}
+.pod-card.active-pod{border-color:var(--ac);border-width:1.5px}
+.profile-bar{background:var(--bg2);border-radius:var(--r);overflow:hidden;height:8px;margin:4px 0}
+.profile-fill{height:100%;border-radius:var(--r);transition:width .6s ease}
+.tab-seg{display:flex;background:var(--bg2);border-radius:var(--r);padding:3px;margin-bottom:12px;gap:2px}
+.tab-seg-btn{flex:1;padding:7px 4px;font-size:12px;font-weight:600;border:none;border-radius:6px;background:transparent;color:var(--txt3);cursor:pointer;font-family:inherit;transition:all .15s}
+.tab-seg-btn.on{background:var(--bg);color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.transcript-seg{font-size:14px;line-height:1.8;padding:8px 0;border-bottom:0.5px solid var(--border);cursor:pointer}
+.transcript-seg:hover{background:var(--bg2)}
+.transcript-seg.hl{background:var(--ac-bg)}
+.insight-row{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.insight-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- API KEY SCREEN -->
+<div id="s-apikey" class="screen active">
+  <div class="topbar"><div class="topbar-title">English AI Tutor</div><span class="badge b-blue">Setup</span></div>
+  <div class="scroll">
+    <div style="padding:8px 0 20px">
+      <div style="font-size:22px;font-weight:700;margin-bottom:8px">Configuração inicial</div>
+      <div style="font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:20px">Para usar o tutor, você precisa de uma chave da API da Anthropic.</div>
+    </div>
+    <div class="api-notice"><strong>Como obter:</strong><br>1. Acesse <strong>console.anthropic.com</strong><br>2. Settings → API Keys → Create Key<br>3. Copie e cole abaixo</div>
+    <div class="sec">Chave da API (Anthropic)</div>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off" autocorrect="off" spellcheck="false">
+    <div style="font-size:12px;color:var(--txt3);margin-top:6px;line-height:1.7">Sua chave fica salva apenas no seu navegador. Nunca é enviada para terceiros.</div>
+    <div class="api-notice" style="margin-top:10px;background:var(--ac-bg);border-color:var(--ac);color:var(--ac-txt)"><strong>⚠️ Importante:</strong> Abra via servidor HTTP, não direto pelo sistema de arquivos.<br>Use <strong>VS Code + Live Server</strong> ou <code style="background:rgba(0,0,0,0.08);padding:1px 4px;border-radius:3px">python3 -m http.server</code> e acesse <code style="background:rgba(0,0,0,0.08);padding:1px 4px;border-radius:3px">http://localhost:8000</code></div>
+    <button class="btn-p" id="test-key-btn" onclick="testApiKey()" style="margin-top:20px"><i class="ti ti-plug" style="font-size:16px"></i>Testar e salvar chave</button>
+    <div id="apikey-error" style="font-size:13px;color:var(--rd);margin-top:8px;display:none;line-height:1.6"></div>
+    <div id="apikey-ok" style="font-size:13px;color:var(--gn);margin-top:8px;display:none">✓ Conexão bem-sucedida! Redirecionando...</div>
+  </div>
+</div>
+
+<!-- WELCOME SCREEN -->
+<div id="s-welcome" class="screen">
+  <div class="topbar"><div class="topbar-title">English AI Tutor</div><span class="badge b-blue">Powered by Claude</span></div>
+  <div class="scroll">
+    <div style="padding:8px 0 16px">
+      <div style="font-size:22px;font-weight:700;margin-bottom:8px">Aprenda inglês de verdade</div>
+      <div style="font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:20px">Tutor adaptativo com IA. Comece com o nivelamento para personalizar sua experiência.</div>
+    </div>
+    <div class="card">
+      <div class="row" style="gap:12px;margin-bottom:14px"><div class="icon-box" style="background:var(--ac-bg)"><i class="ti ti-list-check" style="font-size:20px;color:var(--ac)"></i></div><div><div style="font-size:14px;font-weight:600">Nivelamento CEFR</div><div style="font-size:12px;color:var(--txt3)">~5 min · Identifica de A1 a B2</div></div></div>
+      <div class="row" style="gap:12px;margin-bottom:14px"><div class="icon-box" style="background:var(--gn-bg)"><i class="ti ti-article" style="font-size:20px;color:var(--gn)"></i></div><div><div style="font-size:14px;font-weight:600">Leitura + Podcasts</div><div style="font-size:12px;color:var(--txt3)">Textos e áudios com palavras clicáveis</div></div></div>
+      <div class="row" style="gap:12px;margin-bottom:14px"><div class="icon-box" style="background:var(--am-bg)"><i class="ti ti-cards" style="font-size:20px;color:var(--am)"></i></div><div><div style="font-size:14px;font-weight:600">Flashcards adaptativos</div><div style="font-size:12px;color:var(--txt3)">Repetição espaçada inteligente</div></div></div>
+      <div class="row" style="gap:12px"><div class="icon-box" style="background:var(--pu-bg)"><i class="ti ti-brain" style="font-size:20px;color:var(--pu)"></i></div><div><div style="font-size:14px;font-weight:600">Perfil linguístico</div><div style="font-size:12px;color:var(--txt3)">IA que aprende com você ao longo do tempo</div></div></div>
+    </div>
+    <div class="sec" style="margin-top:12px">Seus interesses (escolha até 4)</div>
+    <div id="interest-chips">
+      <button class="chip on" data-v="Technology"><i class="ti ti-device-laptop" style="font-size:13px"></i>Technology</button>
+      <button class="chip" data-v="Business"><i class="ti ti-chart-line" style="font-size:13px"></i>Business</button>
+      <button class="chip" data-v="Music"><i class="ti ti-music" style="font-size:13px"></i>Music</button>
+      <button class="chip" data-v="Sports"><i class="ti ti-ball-football" style="font-size:13px"></i>Sports</button>
+      <button class="chip" data-v="Science"><i class="ti ti-flask" style="font-size:13px"></i>Science</button>
+      <button class="chip" data-v="Travel"><i class="ti ti-plane" style="font-size:13px"></i>Travel</button>
+      <button class="chip" data-v="Cinema"><i class="ti ti-movie" style="font-size:13px"></i>Cinema</button>
+      <button class="chip" data-v="History"><i class="ti ti-building-arch" style="font-size:13px"></i>History</button>
+      <button class="chip" data-v="Gaming"><i class="ti ti-device-gamepad-2" style="font-size:13px"></i>Gaming</button>
+      <button class="chip" data-v="Food"><i class="ti ti-chef-hat" style="font-size:13px"></i>Food</button>
+    </div>
+    <button class="btn-p" onclick="startPlacement()"><i class="ti ti-arrow-right" style="font-size:16px"></i>Iniciar teste de nivelamento</button>
+    <button class="btn-o" onclick="skipToMain()"><i class="ti ti-player-skip-forward" style="font-size:15px"></i>Pular nivelamento (usar B1)</button>
+  </div>
+</div>
+
+<!-- PLACEMENT SCREEN -->
+<div id="s-placement" class="screen">
+  <div class="topbar">
+    <div class="row" style="gap:8px"><div class="step-dot on" id="sd1"></div><div class="step-dot" id="sd2"></div><div class="step-dot" id="sd3"></div><div class="step-dot" id="sd4"></div><div class="step-dot" id="sd5"></div></div>
+    <span id="q-counter" style="font-size:12px;color:var(--txt3)">Questão 1 de 5</span>
+  </div>
+  <div class="scroll" id="placement-body"><div style="text-align:center;padding:50px 0"><div class="spinner"></div><div style="font-size:13px;color:var(--txt3);margin-top:14px">Gerando teste personalizado...</div></div></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="s-result" class="screen">
+  <div class="topbar"><div class="topbar-title">Seu resultado</div></div>
+  <div class="scroll"><div id="result-body"><div style="text-align:center;padding:50px 0"><div class="spinner"></div></div></div></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="s-main" class="screen">
+  <div class="topbar">
+    <div class="topbar-title" id="main-title">Home</div>
+    <div class="row" style="gap:8px">
+      <span class="badge b-blue" id="level-badge">B1</span>
+      <button onclick="resetApp()" style="background:none;border:none;cursor:pointer;color:var(--txt3);display:flex;align-items:center" title="Configurações"><i class="ti ti-settings" style="font-size:18px"></i></button>
+    </div>
+  </div>
+
+  <!-- HOME TAB -->
+  <div class="scroll" id="tab-home">
+    <div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--txt3);margin-bottom:4px"><span id="level-label-bar">Progresso</span><span id="level-pct">0%</span></div>
+      <div class="pbar"><div class="pfill" id="home-progress" style="width:0%"></div></div>
+    </div>
+    <div class="stat2">
+      <div class="scard"><div class="slabel">Palavras</div><div class="sval" id="stat-words">0</div><div class="ssub">salvas</div></div>
+      <div class="scard"><div class="slabel">Revisar</div><div class="sval" id="stat-reviews" style="color:var(--am)">0</div><div class="ssub">flashcards</div></div>
+    </div>
+    <div class="stat2">
+      <div class="scard"><div class="slabel">Podcasts</div><div class="sval" id="stat-pods">0</div><div class="ssub">estudados</div></div>
+      <div class="scard"><div class="slabel">Nível detectado</div><div class="sval" id="stat-detected-level" style="font-size:15px">—</div><div class="ssub">nas conversas</div></div>
+    </div>
+    <div class="sec">Continue aprendendo</div>
+    <div class="card" style="cursor:pointer" onclick="showTab('read')">
+      <div class="row-b"><div class="row"><div class="icon-box" style="background:var(--ac-bg)"><i class="ti ti-article" style="font-size:18px;color:var(--ac)"></i></div><div><div style="font-size:14px;font-weight:600">Leitura & Podcasts</div><div style="font-size:12px;color:var(--txt3)">Texto, áudio e transcrição</div></div></div><i class="ti ti-chevron-right" style="color:var(--txt3);font-size:18px"></i></div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="showTab('vocab')">
+      <div class="row-b"><div class="row"><div class="icon-box" style="background:var(--am-bg)"><i class="ti ti-cards" style="font-size:18px;color:var(--am)"></i></div><div><div style="font-size:14px;font-weight:600">Flashcards</div><div style="font-size:12px;color:var(--txt3)" id="flash-due-label">Carregando...</div></div></div><i class="ti ti-chevron-right" style="color:var(--txt3);font-size:18px"></i></div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="showTab('chat')">
+      <div class="row-b"><div class="row"><div class="icon-box" style="background:var(--gn-bg)"><i class="ti ti-message-circle" style="font-size:18px;color:var(--gn)"></i></div><div><div style="font-size:14px;font-weight:600">Tutor IA</div><div style="font-size:12px;color:var(--txt3)">Converse · tire dúvidas · discuta podcasts</div></div></div><i class="ti ti-chevron-right" style="color:var(--txt3);font-size:18px"></i></div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="showTab('profile')">
+      <div class="row-b"><div class="row"><div class="icon-box" style="background:var(--pu-bg)"><i class="ti ti-brain" style="font-size:18px;color:var(--pu)"></i></div><div><div style="font-size:14px;font-weight:600">Perfil Linguístico</div><div style="font-size:12px;color:var(--txt3)">Análise das suas conversas com a IA</div></div></div><i class="ti ti-chevron-right" style="color:var(--txt3);font-size:18px"></i></div>
+    </div>
+    <div class="sec" style="margin-top:4px">Vocabulário recente</div>
+    <div id="home-vocab-list"><div style="font-size:13px;color:var(--txt3);padding:8px 0">Nenhuma palavra ainda. Comece lendo!</div></div>
+  </div>
+
+  <!-- READ TAB -->
+  <div class="scroll" id="tab-read" style="display:none">
+    <div class="tab-seg" id="read-seg">
+      <button class="tab-seg-btn on" onclick="switchReadMode('text')">Texto</button>
+      <button class="tab-seg-btn" onclick="switchReadMode('podcast')">Podcast</button>
+      <button class="tab-seg-btn" onclick="switchReadMode('history')">Histórico</button>
+    </div>
+
+    <!-- TEXT MODE -->
+    <div id="read-mode-text">
+      <div id="read-controls">
+        <div class="sec">Gerar texto com IA</div>
+        <div style="font-size:13px;color:var(--txt2);margin-bottom:10px;line-height:1.6">Texto no nível <strong id="gen-level-label">B1</strong> sobre seus interesses.</div>
+        <div id="topic-chips-read" style="margin-bottom:10px"></div>
+        <button class="btn-p" id="gen-btn" onclick="generateText()"><i class="ti ti-sparkles" style="font-size:15px"></i>Gerar texto</button>
+        <div class="divider"></div>
+        <div class="sec">Ou cole seu texto</div>
+        <textarea id="paste-area" rows="4" placeholder="Cole qualquer texto em inglês aqui..."></textarea>
+        <button class="btn-o" onclick="processCustomText()"><i class="ti ti-wand" style="font-size:15px"></i>Processar texto colado</button>
+      </div>
+      <div id="read-content" style="display:none">
+        <div id="article-meta" style="margin-bottom:12px"></div>
+        <div class="txt-body" id="article-body"></div>
+        <div id="word-sheet" style="display:none;margin-top:16px">
+          <div class="divider"></div>
+          <div class="card" style="background:var(--bg2);border-color:transparent;box-shadow:none">
+            <div class="row-b" style="margin-bottom:10px"><div><div style="font-size:19px;font-weight:700" id="ws-word"></div><div style="font-size:12px;color:var(--txt3)" id="ws-phonetic"></div></div><div id="ws-badge"></div></div>
+            <div id="ws-loading" style="text-align:center;padding:14px 0"><div class="spinner"></div></div>
+            <div id="ws-content" style="display:none">
+              <div style="font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:10px" id="ws-def"></div>
+              <div style="font-size:13px;background:var(--bg);border-radius:var(--r);padding:10px 12px;color:var(--txt2);line-height:1.6;margin-bottom:10px;font-style:italic" id="ws-ex"></div>
+              <div id="ws-extras" style="font-size:12px;color:var(--txt3);margin-bottom:12px;line-height:1.9"></div>
+              <div style="font-size:12px;color:var(--txt3);margin-bottom:6px">Como você conhece esta palavra?</div>
+              <div class="vote-row">
+                <button class="vbtn" onclick="saveWord('red')">🔴 Não sei</button>
+                <button class="vbtn" onclick="saveWord('amber')">🟡 Parcial</button>
+                <button class="vbtn" onclick="saveWord('green')">🟢 Sei!</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="sec">Palavras salvas neste texto</div>
+        <div id="saved-here" style="font-size:13px;color:var(--txt3)">Toque nas palavras sublinhadas para salvar.</div>
+        <button class="btn-o" style="margin-top:14px" onclick="resetRead()"><i class="ti ti-refresh" style="font-size:15px"></i>Novo texto</button>
+      </div>
+    </div>
+
+    <!-- PODCAST MODE -->
+    <div id="read-mode-podcast" style="display:none">
+      <div id="pod-input-area">
+        <div class="sec">Adicionar podcast</div>
+
+        <!-- Upload de arquivo -->
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('audio-file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+          <input type="file" id="audio-file-input" accept="audio/*,video/mp4,video/webm" onchange="handleAudioFile(this.files[0])">
+          <i class="ti ti-upload" style="font-size:32px;color:var(--txt3);margin-bottom:8px"></i>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">Upload de áudio</div>
+          <div style="font-size:12px;color:var(--txt3)">MP3, WAV, M4A, MP4 · Toque para selecionar</div>
+        </div>
+
+        <div style="text-align:center;font-size:12px;color:var(--txt3);margin:10px 0">ou</div>
+
+        <!-- Transcrição manual / link -->
+        <div class="sec">Colar transcrição ou link</div>
+        <textarea id="pod-transcript-input" rows="4" placeholder="Cole a transcrição do podcast ou um link do YouTube/Spotify..."></textarea>
+        <input type="text" id="pod-title-input" placeholder="Título do podcast (opcional)" style="margin-top:8px">
+        <button class="btn-p" id="pod-process-btn" onclick="processPodcastInput()"><i class="ti ti-microphone" style="font-size:15px"></i>Processar podcast</button>
+        <div class="api-notice" style="margin-top:10px;font-size:11px">
+          <strong>Sobre upload de áudio:</strong> O navegador usa a API Web Speech Recognition para transcrever o áudio localmente. Para melhor resultado, use transcrições já prontas coladas no campo acima.
+        </div>
+      </div>
+
+      <!-- Podcast processado -->
+      <div id="pod-study-area" style="display:none">
+        <div id="pod-header" style="margin-bottom:12px"></div>
+
+        <!-- Análise da IA -->
+        <div id="pod-analysis-loading" style="text-align:center;padding:20px 0;display:none"><div class="spinner"></div><div style="font-size:13px;color:var(--txt3);margin-top:10px">Analisando conteúdo com Claude...</div></div>
+        <div id="pod-analysis" style="display:none"></div>
+
+        <div class="tab-seg" id="pod-tabs" style="margin-top:4px">
+          <button class="tab-seg-btn on" onclick="switchPodTab('transcript')">Transcrição</button>
+          <button class="tab-seg-btn" onclick="switchPodTab('vocab')">Vocabulário</button>
+          <button class="tab-seg-btn" onclick="switchPodTab('study')">Exercícios</button>
+        </div>
+
+        <!-- Transcript view -->
+        <div id="pod-tab-transcript">
+          <div style="font-size:13px;color:var(--txt2);margin-bottom:10px;line-height:1.6">Toque em qualquer palavra para ver a definição e salvar no vocabulário.</div>
+          <div id="pod-transcript-body" class="txt-body"></div>
+        </div>
+
+        <!-- Vocab extracted -->
+        <div id="pod-tab-vocab" style="display:none">
+          <div class="sec">Vocabulário extraído pelo Claude</div>
+          <div id="pod-vocab-list"></div>
+        </div>
+
+        <!-- Study exercises -->
+        <div id="pod-tab-study" style="display:none">
+          <div id="pod-exercises-loading" style="text-align:center;padding:20px 0"><div class="spinner"></div><div style="font-size:13px;color:var(--txt3);margin-top:10px">Gerando exercícios...</div></div>
+          <div id="pod-exercises"></div>
+        </div>
+
+        <div class="divider"></div>
+        <button class="btn-o" onclick="openPodcastInChat()"><i class="ti ti-message-circle" style="font-size:15px"></i>Discutir com o Tutor IA</button>
+        <button class="btn-o" onclick="resetPodcast()"><i class="ti ti-refresh" style="font-size:15px"></i>Novo podcast</button>
+      </div>
+    </div>
+
+    <!-- HISTORY MODE -->
+    <div id="read-mode-history" style="display:none">
+      <div class="sec">Podcasts estudados</div>
+      <div id="pod-history-list"><div style="font-size:13px;color:var(--txt3);padding:8px 0">Nenhum podcast estudado ainda.</div></div>
+      <div class="divider"></div>
+      <div class="sec">Textos gerados</div>
+      <div id="text-history-list"><div style="font-size:13px;color:var(--txt3);padding:8px 0">Nenhum texto gerado ainda.</div></div>
+    </div>
+  </div>
+
+  <!-- VOCAB TAB -->
+  <div class="scroll" id="tab-vocab" style="display:none">
+    <div id="vocab-empty" style="text-align:center;padding:50px 0;display:none">
+      <i class="ti ti-cards" style="font-size:48px;color:var(--txt3)"></i>
+      <div style="font-size:15px;color:var(--txt3);margin-top:14px;line-height:1.6">Nenhuma palavra salva.<br>Leia um texto ou estude um podcast!</div>
+      <button class="btn-o" style="max-width:200px;margin:16px auto 0" onclick="showTab('read')"><i class="ti ti-article" style="font-size:15px"></i>Ir para leitura</button>
+    </div>
+    <div id="vocab-flash" style="display:none">
+      <div class="row-b" style="margin-bottom:10px"><div class="sec" style="margin:0">Flashcard</div><span id="fc-counter" style="font-size:12px;color:var(--txt3)"></span></div>
+      <div class="fc" id="fc-card" onclick="flipCard()">
+        <div id="fc-front"><div style="font-size:11px;color:var(--txt3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">Você se lembra?</div><div style="font-size:20px;font-weight:700" id="fc-word"></div><div style="font-size:12px;color:var(--txt3);margin-top:6px" id="fc-context-hint"></div><div style="font-size:12px;color:var(--txt3);margin-top:8px">Toque para revelar</div></div>
+        <div id="fc-back" style="display:none"><div style="font-size:18px;font-weight:700;margin-bottom:8px" id="fc-word2"></div><div style="font-size:13px;color:var(--txt2);line-height:1.6" id="fc-def"></div></div>
+      </div>
+      <div id="fc-actions" style="display:none;margin-bottom:16px">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <button class="vbtn" style="padding:13px" onclick="fcAnswer('forgot')">⬅️ Rever</button>
+          <button class="vbtn" style="padding:13px" onclick="fcAnswer('knew')">Sabia! ➡️</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="sec">Todas as palavras (<span id="total-words-count">0</span>)</div>
+      <div id="vocab-filter-chips" style="margin-bottom:10px">
+        <button class="chip on" data-filter="all" onclick="filterVocab('all')">Todas</button>
+        <button class="chip" data-filter="red" onclick="filterVocab('red')">🔴 Não sei</button>
+        <button class="chip" data-filter="amber" onclick="filterVocab('amber')">🟡 Parcial</button>
+        <button class="chip" data-filter="green" onclick="filterVocab('green')">🟢 Sei</button>
+        <button class="chip" data-filter="podcast" onclick="filterVocab('podcast')">🎙 Podcast</button>
+      </div>
+      <div id="all-words-list"></div>
+    </div>
+  </div>
+
+  <!-- CHAT TAB -->
+  <div id="tab-chat" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+    <div style="padding:10px 16px 6px;border-bottom:0.5px solid var(--border);flex-shrink:0">
+      <div id="chat-context-bar" style="display:none;background:var(--pu-bg);border-radius:var(--r);padding:8px 12px;font-size:12px;color:var(--pu-txt);line-height:1.5"></div>
+    </div>
+    <div id="chat-msgs" style="flex:1;overflow-y:auto;padding:14px 16px 8px;-webkit-overflow-scrolling:touch"></div>
+    <div style="padding:10px 16px 16px;border-top:0.5px solid var(--border);background:var(--bg);flex-shrink:0">
+      <div class="row" style="gap:8px">
+        <input type="text" id="chat-input" placeholder="Ask me anything in English..." style="flex:1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}">
+        <button id="send-btn" onclick="sendChat()" style="background:var(--ac);color:#fff;border:none;border-radius:var(--r);width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:opacity .15s"><i class="ti ti-send" style="font-size:17px"></i></button>
+      </div>
+      <div id="chat-quick-actions" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="scroll" id="tab-profile" style="display:none">
+    <div id="profile-empty" style="text-align:center;padding:40px 0;display:none">
+      <i class="ti ti-brain" style="font-size:48px;color:var(--txt3)"></i>
+      <div style="font-size:15px;color:var(--txt3);margin-top:14px;line-height:1.6">Seu perfil linguístico aparece<br>após algumas conversas com o Tutor!</div>
+      <button class="btn-o" style="max-width:220px;margin:16px auto 0" onclick="showTab('chat')"><i class="ti ti-message" style="font-size:15px"></i>Conversar com Tutor</button>
+    </div>
+    <div id="profile-content" style="display:none">
+      <div class="sec">Nível demonstrado nas conversas</div>
+      <div class="card" style="margin-bottom:10px">
+        <div class="row-b" style="margin-bottom:12px">
+          <div><div style="font-size:24px;font-weight:700;color:var(--ac)" id="prof-level">B1</div><div style="font-size:12px;color:var(--txt3)">estimado pelo Tutor</div></div>
+          <div id="prof-trend" class="badge b-green"></div>
+        </div>
+        <div id="prof-skills"></div>
+      </div>
+      <div class="sec">Pontos fortes</div>
+      <div id="prof-strengths" style="margin-bottom:12px"></div>
+      <div class="sec">Áreas para desenvolver</div>
+      <div id="prof-weaknesses" style="margin-bottom:12px"></div>
+      <div class="sec">Interesses identificados nas conversas</div>
+      <div id="prof-topics" style="margin-bottom:12px"></div>
+      <div class="sec">Erros recorrentes</div>
+      <div id="prof-errors" style="margin-bottom:12px"></div>
+      <div class="sec">Recomendações personalizadas</div>
+      <div id="prof-recs" style="margin-bottom:12px"></div>
+      <div style="font-size:11px;color:var(--txt3);margin-top:8px;padding-bottom:8px" id="prof-updated"></div>
+      <button class="btn-o" onclick="updateProfile(true)"><i class="ti ti-refresh" style="font-size:15px"></i>Atualizar análise</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn on" id="nb-home" onclick="showTab('home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nav-btn" id="nb-read" onclick="showTab('read')"><i class="ti ti-article"></i>Ler</button>
+    <button class="nav-btn" id="nb-vocab" onclick="showTab('vocab')"><i class="ti ti-cards"></i>Cards</button>
+    <button class="nav-btn" id="nb-chat" onclick="showTab('chat')"><i class="ti ti-message"></i>Tutor</button>
+    <button class="nav-btn" id="nb-profile" onclick="showTab('profile')"><i class="ti ti-brain"></i>Perfil</button>
+  </nav>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL="https://api.anthropic.com/v1/messages";
+const MODEL="claude-sonnet-4-20250514";
+let apiKey="";
+let lastApiError="";
+
+let state={
+  level:"B1",interests:["Technology"],vocab:[],
+  placementQs:[],placementAnswers:[],currentQIdx:0,
+  currentWord:null,currentWordEl:null,currentArticle:null,
+  fcIdx:0,fcFlipped:false,fcFilter:"all",
+  chatHistory:[],chatContext:null,
+  podcasts:[],currentPodcast:null,
+  textHistory:[],
+  profile:{level:"",strengths:[],weaknesses:[],topics:[],errors:[],recs:[],updatedAt:null,conversationCount:0},
+  readMode:"text",podTab:"transcript"
+};
+
+function showToast(msg,dur=2000){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),dur)}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+
+async function callClaude(messages,system,max_tokens=900){
+  lastApiError="";
+  try{
+    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:MODEL,max_tokens,system,messages})});
+    let d;
+    try{d=await res.json()}catch(je){throw new Error("Resposta inválida (status "+res.status+")")}
+    if(d.error){lastApiError=d.error.message||JSON.stringify(d.error);throw new Error(lastApiError)}
+    return d.content.map(b=>b.text||"").join("")
+  }catch(e){if(!lastApiError)lastApiError=e.message||String(e);console.error("API:",lastApiError);return null}
+}
+
+function friendlyError(raw){
+  if(!raw)return"Erro desconhecido. Verifique o console (F12).";
+  if(raw.includes("authentication_error")||raw.includes("invalid x-api-key"))return"Chave inválida ou expirada. Clique em ⚙️ e insira uma chave válida.";
+  if(raw.includes("CORS")||raw.includes("cors"))return"Erro de CORS. Abra o arquivo via servidor HTTP (python3 -m http.server).";
+  if(raw.includes("Failed to fetch")||raw.includes("NetworkError"))return"Sem conexão com a internet.";
+  if(raw.includes("overloaded"))return"API sobrecarregada. Aguarde e tente novamente.";
+  if(raw.includes("credit")||raw.includes("billing"))return"Créditos insuficientes em console.anthropic.com.";
+  return raw.substring(0,180)
+}
+
+async function testApiKey(){
+  const val=document.getElementById("api-key-input").value.trim();
+  const err=document.getElementById("apikey-error"),ok=document.getElementById("apikey-ok"),btn=document.getElementById("test-key-btn");
+  err.style.display="none";ok.style.display="none";
+  if(!val.startsWith("sk-ant-")){err.style.display="block";err.textContent="Chave inválida. Deve começar com sk-ant-api03-...";return}
+  apiKey=val;btn.disabled=true;btn.innerHTML='<div class="spinner" style="border-top-color:#fff;border-color:rgba(255,255,255,0.3)"></div> Testando...';
+  const r=await callClaude([{role:"user",content:"Say: OK"}],"Reply only: OK",10);
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-plug" style="font-size:16px"></i>Testar e salvar chave';
+  if(r){localStorage.setItem("eai_apikey",val);ok.style.display="block";setTimeout(()=>showScreen("s-welcome"),1200)}
+  else{apiKey="";err.style.display="block";err.innerHTML="<strong>Falha:</strong> "+friendlyError(lastApiError)}
+}
+function saveApiKey(){testApiKey()}
+
+function loadState(){
+  const k=localStorage.getItem("eai_apikey");if(k)apiKey=k;
+  const s=localStorage.getItem("eai_state");
+  if(s)try{const p=JSON.parse(s);state.level=p.level||"B1";state.interests=p.interests||["Technology"];state.vocab=p.vocab||[];state.podcasts=p.podcasts||[];state.textHistory=p.textHistory||[];state.profile=p.profile||state.profile}catch(e){}
+  if(!k)showScreen("s-apikey");
+  else if(state.level&&(state.vocab.length>0||state.podcasts.length>0))enterMain();
+  else showScreen("s-welcome");
+  setupInterestChips()
+}
+
+function persistState(){
+  localStorage.setItem("eai_state",JSON.stringify({level:state.level,interests:state.interests,vocab:state.vocab,podcasts:state.podcasts,textHistory:state.textHistory,profile:state.profile}))
+}
+
+function setupInterestChips(){
+  document.querySelectorAll("#interest-chips .chip").forEach(c=>{
+    c.addEventListener("click",()=>{
+      const on=c.classList.contains("on"),count=document.querySelectorAll("#interest-chips .chip.on").length;
+      if(on)c.classList.remove("on");else if(count<4)c.classList.add("on");
+      state.interests=[...document.querySelectorAll("#interest-chips .chip.on")].map(x=>x.dataset.v)
+    })
+  })
+}
+
+async function startPlacement(){
+  state.interests=[...document.querySelectorAll("#interest-chips .chip.on")].map(x=>x.dataset.v);
+  if(!state.interests.length)state.interests=["Technology"];
+  showScreen("s-placement");
+  const sys=`Generate 5 English placement test questions (Q1=A1,Q2=A2,Q3=B1,Q4=B1+,Q5=B2), topics about: ${state.interests.join(", ")}. Return ONLY valid JSON:
+{"questions":[{"q":"Complete: She ___ to work every day.","options":["A) go","B) goes","C) gone","D) going"],"answer":"B","level":"A1","skill":"grammar"},...]}`;
+  const raw=await callClaude([{role:"user",content:"Generate 5 placement questions now."}],sys,1200);
+  if(!raw){showError("placement-body",friendlyError(lastApiError));return}
+  try{const d=JSON.parse(raw.replace(/```json|```/g,"").trim());state.placementQs=d.questions;state.currentQIdx=0;state.placementAnswers=[];renderQuestion()}
+  catch(e){showError("placement-body","Erro ao processar. Tente novamente.")}
+}
+
+function renderQuestion(){
+  const q=state.placementQs[state.currentQIdx];if(!q){finalizePlacement();return}
+  for(let i=1;i<=5;i++){const d=document.getElementById("sd"+i);if(d)d.classList.toggle("on",i<=state.currentQIdx+1)}
+  document.getElementById("q-counter").textContent=`Questão ${state.currentQIdx+1} de 5`;
+  document.getElementById("placement-body").innerHTML=`<div style="padding-top:8px"><div style="display:flex;gap:6px;margin-bottom:14px"><span class="badge b-gray">${q.skill}</span><span class="badge b-blue">${q.level}</span></div><div style="font-size:16px;font-weight:600;line-height:1.6;margin-bottom:20px">${q.q}</div>${q.options.map((o,i)=>`<div class="qa-opt" data-val="${o[0]}" onclick="answerQ('${o[0]}','${q.answer}')">${o}</div>`).join("")}</div>`
+}
+
+function answerQ(chosen,correct){
+  document.querySelectorAll(".qa-opt").forEach(el=>{el.onclick=null;if(el.dataset.val===correct)el.classList.add("correct");else if(el.dataset.val===chosen&&chosen!==correct)el.classList.add("wrong")});
+  state.placementAnswers.push({chosen,correct,isCorrect:chosen===correct});
+  setTimeout(()=>{state.currentQIdx++;if(state.currentQIdx<5)renderQuestion();else finalizePlacement()},900)
+}
+
+async function finalizePlacement(){
+  showScreen("s-result");
+  const score=state.placementAnswers.filter(a=>a.isCorrect).length;
+  state.level={0:"A1",1:"A1",2:"A2",3:"B1",4:"B1",5:"B2"}[score];
+  const sys=`Placement test result: ${score}/5 correct, level ${state.level}, interests: ${state.interests.join(", ")}. Return ONLY valid JSON (no markdown):
+{"level":"${state.level}","analysis":"2-3 sentences in Portuguese","plan":"2 sentences in Portuguese","vocab_estimate":"range like 800-1500"}`;
+  const raw=await callClaude([{role:"user",content:`Score:${score}/5 Level:${state.level}`}],sys,600);
+  let data={level:state.level,analysis:`Você acertou ${score} de 5 questões, nível ${state.level}.`,plan:"Foque em vocabulário e leitura contextual.",vocab_estimate:"800-1500"};
+  if(raw)try{Object.assign(data,JSON.parse(raw.replace(/```json|```/g,"").trim()))}catch(e){}
+  document.getElementById("result-body").innerHTML=`<div style="text-align:center;padding:24px 0 20px"><div style="font-size:56px;font-weight:800;color:var(--ac);margin-bottom:4px">${data.level}</div><div style="font-size:13px;color:var(--txt3)">Nível CEFR estimado</div></div><div class="stat2" style="margin-bottom:12px"><div class="scard"><div class="slabel">Acertos</div><div class="sval">${score}/5</div></div><div class="scard"><div class="slabel">Vocabulário</div><div class="sval" style="font-size:15px">${data.vocab_estimate}</div><div class="ssub">palavras ativas</div></div></div><div class="card" style="margin-bottom:10px"><div class="sec" style="margin-bottom:6px">Análise</div><div style="font-size:14px;color:var(--txt2);line-height:1.7">${data.analysis}</div></div><div class="card" style="margin-bottom:16px"><div class="sec" style="margin-bottom:6px">Plano recomendado</div><div style="font-size:14px;color:var(--txt2);line-height:1.7">${data.plan}</div></div><button class="btn-p" onclick="enterMain()"><i class="ti ti-arrow-right" style="font-size:16px"></i>Começar a estudar</button>`
+}
+
+function skipToMain(){state.interests=[...document.querySelectorAll("#interest-chips .chip.on")].map(x=>x.dataset.v);if(!state.interests.length)state.interests=["Technology"];enterMain()}
+
+function enterMain(){
+  document.getElementById("level-badge").textContent=state.level;
+  document.getElementById("gen-level-label").textContent=state.level;
+  buildTopicChipsRead();showScreen("s-main");showTab("home");initChat();persistState()
+}
+
+function buildTopicChipsRead(){
+  const cont=document.getElementById("topic-chips-read");
+  cont.innerHTML=state.interests.map((v,i)=>`<button class="chip ${i===0?"on":""}" data-topic="${v}" onclick="selectTopic(this)">${v}</button>`).join("")
+}
+function selectTopic(el){document.querySelectorAll("#topic-chips-read .chip").forEach(c=>c.classList.remove("on"));el.classList.add("on")}
+
+function showTab(t){
+  const tabs=["home","read","vocab","chat","profile"];
+  tabs.forEach(x=>{
+    const el=document.getElementById("tab-"+x);
+    if(el)el.style.display=(x===t?(x==="chat"?"flex":"block"):"none");
+    const nb=document.getElementById("nb-"+x);
+    if(nb)nb.classList.toggle("on",x===t)
+  });
+  const titles={home:"Home",read:"Leitura & Podcasts",vocab:"Vocabulário",chat:"Tutor IA",profile:"Perfil Linguístico"};
+  document.getElementById("main-title").textContent=titles[t]||t;
+  if(t==="vocab")renderVocab();
+  if(t==="home")renderHomeTab();
+  if(t==="profile")renderProfile();
+  if(t==="history")renderHistory();
+  if(t==="chat"){const m=document.getElementById("chat-msgs");m.scrollTop=m.scrollHeight}
+}
+
+// ─── READ / TEXT ───────────────────────────────────────────────
+function switchReadMode(mode){
+  state.readMode=mode;
+  ["text","podcast","history"].forEach(m=>{
+    document.getElementById("read-mode-"+m).style.display=m===mode?"block":"none"
+  });
+  document.querySelectorAll("#read-seg .tab-seg-btn").forEach((b,i)=>{
+    b.classList.toggle("on",["text","podcast","history"][i]===mode)
+  });
+  if(mode==="history")renderHistory()
+}
+
+function renderHomeTab(){
+  document.getElementById("stat-words").textContent=state.vocab.length;
+  const due=state.vocab.filter(w=>w.status==="red"||w.status==="amber").length;
+  document.getElementById("stat-reviews").textContent=due;
+  document.getElementById("flash-due-label").textContent=due>0?`${due} palavras para revisar`:"Tudo em dia! ✓";
+  document.getElementById("stat-pods").textContent=state.podcasts.length;
+  document.getElementById("stat-detected-level").textContent=state.profile.level||state.level;
+  const progress=Math.min(100,Math.round((state.vocab.filter(w=>w.status==="green").length/Math.max(state.vocab.length,1))*100));
+  document.getElementById("home-progress").style.width=progress+"%";
+  document.getElementById("level-pct").textContent=progress+"% dominadas";
+  document.getElementById("level-label-bar").textContent="Nível "+state.level;
+  const list=document.getElementById("home-vocab-list");
+  if(!state.vocab.length){list.innerHTML='<div style="font-size:13px;color:var(--txt3);padding:8px 0">Nenhuma palavra ainda. Comece lendo!</div>';return}
+  list.innerHTML=state.vocab.slice(-6).reverse().map(w=>`<div class="sm row-b" style="cursor:pointer" onclick="showTab('vocab')"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${w.word}</div><div style="font-size:12px;color:var(--txt3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(w.def||"").substring(0,55)}...</div></div><span style="font-size:18px;margin-left:8px">${w.status==="green"?"🟢":w.status==="amber"?"🟡":"🔴"}</span></div>`).join("")
+}
+
+async function generateText(){
+  const btn=document.getElementById("gen-btn");
+  const topic=document.querySelector("#topic-chips-read .chip.on")?.dataset.topic||state.interests[0]||"Technology";
+  btn.disabled=true;btn.innerHTML='<div class="spinner" style="border-top-color:#fff;border-color:rgba(255,255,255,0.3)"></div> Gerando...';
+  document.getElementById("read-controls").style.display="none";
+  document.getElementById("read-content").style.display="block";
+  document.getElementById("word-sheet").style.display="none";
+  document.getElementById("article-meta").innerHTML=`<div style="text-align:center;padding:30px 0"><div class="spinner"></div><div style="font-size:13px;color:var(--txt3);margin-top:12px">Gerando texto em ${state.level} sobre ${topic}...</div></div>`;
+  document.getElementById("article-body").innerHTML="";
+  const sys=`Generate a ${state.level} CEFR English reading text (130-180 words) about "${topic}". Return ONLY valid JSON:
+{"title":"Title","topic":"${topic}","text":"Text with exactly 6 key words wrapped in [[word]]","words":[{"word":"w","phonetic":"/f/","type":"noun","def":"Definition.","example":"Example.","collocations":"col1, col2","related":"r1, r2"},...]}`;
+  const raw=await callClaude([{role:"user",content:"Generate now."}],sys,1200);
+  if(!raw){document.getElementById("article-meta").innerHTML=`<div style="color:var(--rd);font-size:13px;padding:12px 0">${friendlyError(lastApiError)}</div>`;document.getElementById("read-controls").style.display="block";btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles" style="font-size:15px"></i>Gerar texto';return}
+  try{
+    const data=JSON.parse(raw.replace(/```json|```/g,"").trim());
+    state.currentArticle=data;
+    state.textHistory.unshift({title:data.title,topic:data.topic,addedAt:Date.now()});
+    if(state.textHistory.length>20)state.textHistory=state.textHistory.slice(0,20);
+    persistState();renderArticle(data)
+  }catch(e){document.getElementById("article-meta").innerHTML='<div style="font-size:13px;color:var(--txt3);padding:12px 0">Erro ao processar. Tente novamente.</div>';document.getElementById("read-controls").style.display="block";btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles" style="font-size:15px"></i>Gerar texto'}
+}
+
+function renderArticle(data){
+  document.getElementById("article-meta").innerHTML=`<div style="font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">${data.topic} · ${state.level}</div><div style="font-size:18px;font-weight:700;line-height:1.4;margin-bottom:10px">${data.title}</div><div class="divider" style="margin:8px 0"></div>`;
+  let html=data.text.replace(/\[\[([^\]]+)\]\]/g,(m,w)=>{
+    const saved=state.vocab.find(v=>v.word.toLowerCase()===w.toLowerCase());
+    return`<span class="${saved?"word saved-"+saved.status:"word"}" onclick="lookupWord('${w.replace(/'/g,"\\'")}',this)">${w}</span>`
+  });
+  document.getElementById("article-body").innerHTML=html;updateSavedHere()
+}
+
+async function lookupWord(word,el){
+  state.currentWord=word;state.currentWordEl=el;
+  const ws=document.getElementById("word-sheet");ws.style.display="block";
+  document.getElementById("ws-word").textContent=word;document.getElementById("ws-phonetic").textContent="";document.getElementById("ws-badge").innerHTML="";
+  document.getElementById("ws-content").style.display="none";document.getElementById("ws-loading").style.display="block";
+  ws.scrollIntoView({behavior:"smooth",block:"nearest"});
+  let wordData=state.currentArticle?.words?.find(w=>w.word.toLowerCase()===word.toLowerCase());
+  if(!wordData){
+    const sys=`Define English word/phrase "${word}" in context about ${state.currentArticle?.topic||state.interests[0]}. Return ONLY valid JSON:
+{"word":"${word}","phonetic":"/f/","type":"noun","def":"Definition.","example":"Example.","collocations":"c1,c2","related":"r1,r2"}`;
+    const raw=await callClaude([{role:"user",content:"Define: "+word}],sys,350);
+    if(raw)try{wordData=JSON.parse(raw.replace(/```json|```/g,"").trim())}catch(e){}
+  }
+  document.getElementById("ws-loading").style.display="none";document.getElementById("ws-content").style.display="block";
+  if(wordData){
+    document.getElementById("ws-phonetic").textContent=wordData.phonetic||"";
+    document.getElementById("ws-badge").innerHTML=`<span class="badge b-gray">${wordData.type||"word"}</span>`;
+    document.getElementById("ws-def").textContent=wordData.def||"";
+    document.getElementById("ws-ex").textContent=wordData.example?`"${wordData.example}"`:"";
+    const extras=[];if(wordData.collocations)extras.push(`<strong>Collocations:</strong> ${wordData.collocations}`);if(wordData.related)extras.push(`<strong>Related:</strong> ${wordData.related}`);
+    document.getElementById("ws-extras").innerHTML=extras.join("<br>")
+  }else{document.getElementById("ws-def").textContent="Could not load. Check connection.";document.getElementById("ws-ex").textContent="";document.getElementById("ws-extras").innerHTML=""}
+}
+
+function saveWord(status,fromPodcast=false){
+  if(!state.currentWord)return;
+  const word=state.currentWord,def=document.getElementById("ws-def").textContent;
+  const existing=state.vocab.findIndex(w=>w.word.toLowerCase()===word.toLowerCase());
+  const entry={word,def:def||"",status,addedAt:Date.now(),fromPodcast:fromPodcast||state.currentArticle?.isPodcast||false};
+  if(existing>=0)state.vocab[existing]=entry;else state.vocab.push(entry);
+  if(state.currentWordEl)state.currentWordEl.className=`word saved-${status}`;
+  document.getElementById("ws-word").textContent=word+" "+(status==="green"?"🟢":status==="amber"?"🟡":"🔴");
+  showToast(status==="green"?"Palavra marcada como conhecida!":status==="amber"?"Salva para revisar":"Adicionada para estudo");
+  updateSavedHere();persistState()
+}
+
+function updateSavedHere(){
+  const el=document.getElementById("saved-here");
+  const txt=(state.currentArticle?.text||"").toLowerCase();
+  const saved=state.vocab.filter(w=>txt.includes(w.word.toLowerCase()));
+  if(!saved.length){el.textContent="Toque nas palavras sublinhadas para salvar.";return}
+  el.innerHTML=saved.map(w=>`<span class="badge" style="margin:2px;${w.status==="green"?"background:var(--gn-bg);color:var(--gn-txt)":w.status==="amber"?"background:var(--am-bg);color:var(--am-txt)":"background:var(--rd-bg);color:var(--rd-txt)"}">${w.word}</span>`).join("")
+}
+
+function processCustomText(){
+  const t=document.getElementById("paste-area").value.trim();if(!t){showToast("Cole um texto antes!");return}
+  document.getElementById("read-controls").style.display="none";document.getElementById("read-content").style.display="block";document.getElementById("word-sheet").style.display="none";
+  document.getElementById("article-meta").innerHTML=`<div class="badge b-gray" style="margin-bottom:10px">Texto personalizado</div><div class="divider" style="margin:8px 0"></div>`;
+  const words=(t.match(/\b[a-zA-Z]{5,}\b/g)||[]),freq={};
+  words.forEach(w=>freq[w.toLowerCase()]=(freq[w.toLowerCase()]||0)+1);
+  const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>e[0]);
+  let html=t;top.forEach(w=>{html=html.replace(new RegExp("\\b("+w+")\\b","gi"),m=>`<span class="word" onclick="lookupWord('${m}',this)">${m}</span>`)});
+  document.getElementById("article-body").innerHTML=`<div class="txt-body">${html}</div>`;
+  state.currentArticle={title:"Texto personalizado",topic:"Custom",text:t,words:[]};updateSavedHere()
+}
+
+function resetRead(){
+  document.getElementById("read-controls").style.display="block";document.getElementById("read-content").style.display="none";document.getElementById("word-sheet").style.display="none";
+  const btn=document.getElementById("gen-btn");btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles" style="font-size:15px"></i>Gerar texto';
+  document.getElementById("paste-area").value=""
+}
+
+// ─── PODCAST ───────────────────────────────────────────────────
+function handleDrop(e){
+  e.preventDefault();document.getElementById("drop-zone").classList.remove("drag");
+  const file=e.dataTransfer.files[0];if(file)handleAudioFile(file)
+}
+
+function handleAudioFile(file){
+  if(!file)return;
+  const title=file.name.replace(/\.[^.]+$/,"");
+  document.getElementById("pod-title-input").value=title;
+  showToast("Arquivo selecionado: "+file.name,3000);
+
+  // Try Web Speech API for transcription
+  if('webkitSpeechRecognition' in window||'SpeechRecognition' in window){
+    showToast("Tentando transcrição automática...",3000);
+    const url=URL.createObjectURL(file);
+    const audio=new Audio(url);
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const rec=new SR();rec.continuous=true;rec.interimResults=false;rec.lang="en-US";
+    let transcript="";
+    rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript+" "};
+    rec.onend=()=>{
+      URL.revokeObjectURL(url);
+      if(transcript.trim()){document.getElementById("pod-transcript-input").value=transcript.trim();showToast("Transcrição automática concluída!",3000)}
+      else showToast("Transcrição automática não disponível. Cole a transcrição manualmente.",4000)
+    };
+    rec.onerror=()=>{URL.revokeObjectURL(url);showToast("Transcrição automática falhou. Cole manualmente.",4000)};
+    audio.play().then(()=>rec.start()).catch(()=>showToast("Cole a transcrição manualmente.",3000))
+  }else{showToast("Cole a transcrição manualmente no campo de texto.",3000)}
+}
+
+async function processPodcastInput(){
+  const transcript=document.getElementById("pod-transcript-input").value.trim();
+  const titleInput=document.getElementById("pod-title-input").value.trim();
+  if(!transcript){showToast("Cole a transcrição ou link do podcast!");return}
+
+  const btn=document.getElementById("pod-process-btn");
+  btn.disabled=true;btn.innerHTML='<div class="spinner" style="border-top-color:#fff;border-color:rgba(255,255,255,0.3)"></div> Processando...';
+
+  // Check if it's a URL
+  const isUrl=transcript.startsWith("http")||transcript.startsWith("www");
+  const inputText=isUrl?`[URL provided: ${transcript}]\nPlease analyze this podcast URL and generate study material based on what this type of podcast typically contains.`:transcript;
+
+  document.getElementById("pod-input-area").style.display="none";
+  document.getElementById("pod-study-area").style.display="block";
+  document.getElementById("pod-analysis-loading").style.display="block";
+  document.getElementById("pod-analysis").style.display="none";
+
+  const title=titleInput||"Podcast "+(state.podcasts.length+1);
+  document.getElementById("pod-header").innerHTML=`<div style="font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Podcast · ${state.level}</div><div style="font-size:18px;font-weight:700;line-height:1.4;margin-bottom:8px">${title}</div>`;
+
+  const sys=`You are an English language tutor analyzing a podcast transcript for a ${state.level} CEFR student interested in ${state.interests.join(", ")}.
+Analyze this content and return ONLY valid JSON (no markdown):
+{"level_of_content":"B1","topics":["main topic 1","topic 2"],"summary":"2-3 sentence summary in English","key_vocab":[{"word":"word","phonetic":"/f/","type":"noun","def":"Definition.","example":"Example from the podcast.","collocations":"c1,c2"}],"idioms":[{"expression":"idiom","meaning":"meaning","example":"context"}],"grammar_structures":["structure 1 seen in the text"],"difficulty_notes":"Brief note about difficulty level in Portuguese","study_focus":"What the student should focus on in Portuguese"}
+Extract 6-8 key_vocab words and 2-3 idioms from the actual transcript.`;
+
+  const raw=await callClaude([{role:"user",content:inputText.substring(0,8000)}],sys,1500);
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-microphone" style="font-size:15px"></i>Processar podcast';
+
+  let analysis={level_of_content:state.level,topics:["Podcast"],summary:"Podcast processado com sucesso.",key_vocab:[],idioms:[],grammar_structures:[],difficulty_notes:"",study_focus:""};
+  if(raw)try{Object.assign(analysis,JSON.parse(raw.replace(/```json|```/g,"").trim()))}catch(e){}
+
+  const pod={id:Date.now(),title,transcript:isUrl?"[Link: "+transcript+"]":transcript,analysis,addedAt:Date.now()};
+  state.currentPodcast=pod;
+  state.currentArticle={title,topic:analysis.topics[0]||"Podcast",text:transcript,words:analysis.key_vocab,isPodcast:true};
+  state.podcasts.unshift(pod);if(state.podcasts.length>50)state.podcasts=state.podcasts.slice(0,50);
+  persistState();
+
+  document.getElementById("pod-analysis-loading").style.display="none";
+  document.getElementById("pod-analysis").style.display="block";
+  renderPodcastAnalysis(analysis);
+  renderPodcastTranscript(isUrl?"[URL provided — transcrição não disponível para links externos. Use o Tutor IA para discutir o conteúdo!]":transcript,analysis);
+  renderPodcastVocab(analysis);
+  generatePodcastExercises(analysis,transcript);
+  renderHomeTab()
+}
+
+function renderPodcastAnalysis(a){
+  const el=document.getElementById("pod-analysis");
+  el.innerHTML=`<div class="card" style="margin-bottom:10px">
+    <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">
+      <span class="badge b-blue">${a.level_of_content}</span>
+      ${(a.topics||[]).slice(0,3).map(t=>`<span class="badge b-gray">${t}</span>`).join("")}
+    </div>
+    <div style="font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:8px">${a.summary||""}</div>
+    ${a.study_focus?`<div style="font-size:12px;color:var(--ac-txt);background:var(--ac-bg);border-radius:var(--r);padding:8px 10px;line-height:1.5"><strong>Foco de estudo:</strong> ${a.study_focus}</div>`:""}
+  </div>`
+}
+
+function renderPodcastTranscript(transcript,analysis){
+  const words=(analysis.key_vocab||[]).map(w=>w.word.toLowerCase());
+  let html=transcript;
+  words.forEach(w=>{
+    const saved=state.vocab.find(v=>v.word.toLowerCase()===w.toLowerCase());
+    html=html.replace(new RegExp("\\b("+w+")\\b","gi"),m=>`<span class="${saved?"word saved-"+saved.status:"word"}" onclick="lookupWordPod('${m}',this)">${m}</span>`)
+  });
+  document.getElementById("pod-transcript-body").innerHTML=html
+}
+
+async function lookupWordPod(word,el){
+  state.currentWord=word;state.currentWordEl=el;
+  const ws=document.getElementById("word-sheet");
+  // Use the same word sheet in text mode — switch to text tab momentarily if needed
+  // Instead, show inline in podcast tab
+  const existingData=state.currentPodcast?.analysis?.key_vocab?.find(w=>w.word.toLowerCase()===word.toLowerCase());
+  state.currentArticle={...state.currentArticle,words:state.currentPodcast?.analysis?.key_vocab||[]};
+
+  // Show word sheet below transcript
+  const sheetId="pod-word-sheet";let sheet=document.getElementById(sheetId);
+  if(!sheet){
+    sheet=document.createElement("div");sheet.id=sheetId;
+    document.getElementById("pod-tab-transcript").appendChild(sheet)
+  }
+  sheet.innerHTML=`<div class="divider"></div><div class="card" style="background:var(--bg2);border-color:transparent;box-shadow:none"><div style="font-size:18px;font-weight:700;margin-bottom:4px">${word}</div><div style="text-align:center;padding:10px 0"><div class="spinner"></div></div></div>`;
+  sheet.scrollIntoView({behavior:"smooth",block:"nearest"});
+
+  let wordData=existingData;
+  if(!wordData){
+    const sys=`Define "${word}" as used in podcast context. Return ONLY valid JSON:
+{"word":"${word}","phonetic":"/f/","type":"noun","def":"Definition.","example":"Example.","collocations":"c1,c2"}`;
+    const raw=await callClaude([{role:"user",content:"Define: "+word}],sys,300);
+    if(raw)try{wordData=JSON.parse(raw.replace(/```json|```/g,"").trim())}catch(e){}
+  }
+
+  if(wordData){
+    sheet.innerHTML=`<div class="divider"></div><div class="card" style="background:var(--bg2);border-color:transparent;box-shadow:none"><div class="row-b" style="margin-bottom:8px"><div><div style="font-size:18px;font-weight:700">${wordData.word}</div><div style="font-size:12px;color:var(--txt3)">${wordData.phonetic||""}</div></div><span class="badge b-purple">${wordData.type||"word"}</span></div><div style="font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:8px">${wordData.def||""}</div><div style="font-size:13px;background:var(--bg);border-radius:var(--r);padding:10px;color:var(--txt2);font-style:italic;margin-bottom:10px">"${wordData.example||""}"</div>${wordData.collocations?`<div style="font-size:12px;color:var(--txt3);margin-bottom:10px"><strong>Collocations:</strong> ${wordData.collocations}</div>`:""}<div style="font-size:12px;color:var(--txt3);margin-bottom:6px">Você conhece esta palavra?</div><div class="vote-row"><button class="vbtn" onclick="savePodWord('red','${word}','${(wordData.def||"").replace(/'/g,"\\'")}')">🔴 Não</button><button class="vbtn" onclick="savePodWord('amber','${word}','${(wordData.def||"").replace(/'/g,"\\'")}')">🟡 Parcial</button><button class="vbtn" onclick="savePodWord('green','${word}','${(wordData.def||"").replace(/'/g,"\\'")}')">🟢 Sei!</button></div></div>`
+  }
+}
+
+function savePodWord(status,word,def){
+  const existing=state.vocab.findIndex(w=>w.word.toLowerCase()===word.toLowerCase());
+  const entry={word,def,status,addedAt:Date.now(),fromPodcast:true};
+  if(existing>=0)state.vocab[existing]=entry;else state.vocab.push(entry);
+  const el=document.getElementById("pod-word-sheet");if(el)el.remove();
+  const spans=document.querySelectorAll("#pod-transcript-body .word");
+  spans.forEach(s=>{if(s.textContent.toLowerCase()===word.toLowerCase())s.className=`word saved-${status}`});
+  showToast(word+" salva no vocabulário!");persistState()
+}
+
+function renderPodcastVocab(analysis){
+  const el=document.getElementById("pod-vocab-list");
+  const vocab=analysis.key_vocab||[];
+  const idioms=analysis.idioms||[];
+  let html="";
+  if(vocab.length){
+    html+=`<div class="sec">Palavras-chave (${vocab.length})</div>`;
+    html+=vocab.map(w=>`<div class="sm" style="margin-bottom:8px"><div class="row-b"><div style="font-size:14px;font-weight:600">${w.word} <span style="font-size:11px;color:var(--txt3)">${w.phonetic||""}</span></div><span class="badge b-gray">${w.type||""}</span></div><div style="font-size:13px;color:var(--txt2);margin:4px 0;line-height:1.5">${w.def||""}</div><div style="font-size:12px;color:var(--txt3);font-style:italic">"${w.example||""}"</div></div>`).join("")
+  }
+  if(idioms.length){
+    html+=`<div class="sec" style="margin-top:8px">Expressões idiomáticas (${idioms.length})</div>`;
+    html+=idioms.map(id=>`<div class="sm" style="margin-bottom:8px"><div style="font-size:14px;font-weight:600;color:var(--pu)">${id.expression||""}</div><div style="font-size:13px;color:var(--txt2);margin:4px 0">${id.meaning||""}</div><div style="font-size:12px;color:var(--txt3);font-style:italic">"${id.example||""}"</div></div>`).join("")
+  }
+  if(analysis.grammar_structures?.length){
+    html+=`<div class="sec" style="margin-top:8px">Estruturas gramaticais</div>`;
+    html+=analysis.grammar_structures.map(g=>`<div class="insight-row"><div class="insight-dot" style="background:var(--gn)"></div><div style="font-size:13px;color:var(--txt2)">${g}</div></div>`).join("")
+  }
+  el.innerHTML=html||'<div style="font-size:13px;color:var(--txt3)">Nenhum vocabulário extraído.</div>'
+}
+
+async function generatePodcastExercises(analysis,transcript){
+  const el=document.getElementById("pod-exercises");
+  const loading=document.getElementById("pod-exercises-loading");
+
+  const sys=`Based on this podcast analysis, generate 3 study exercises for a ${state.level} English student. Return ONLY valid JSON:
+{"exercises":[
+{"type":"comprehension","question":"Question about the podcast","options":["A) opt1","B) opt2","C) opt3","D) opt4"],"answer":"A","explanation":"Why A is correct"},
+{"type":"vocabulary","question":"Fill in: 'The company decided to ___ the new technology.' (leverage/abandon/ignore/delay)","options":["A) leverage","B) abandon","C) ignore","D) delay"],"answer":"A","explanation":"Explanation"},
+{"type":"discussion","prompt":"Discussion question related to podcast topic for open conversation"}
+]}`;
+
+  const raw=await callClaude([{role:"user",content:`Podcast topics: ${(analysis.topics||[]).join(", ")}. Key words: ${(analysis.key_vocab||[]).map(w=>w.word).join(", ")}`}],sys,800);
+  loading.style.display="none";
+
+  let exercises={exercises:[]};
+  if(raw)try{Object.assign(exercises,JSON.parse(raw.replace(/```json|```/g,"").trim()))}catch(e){}
+
+  if(!exercises.exercises.length){el.innerHTML='<div style="font-size:13px;color:var(--txt3)">Não foi possível gerar exercícios. Tente novamente.</div>';return}
+
+  el.innerHTML=exercises.exercises.map((ex,i)=>{
+    if(ex.type==="discussion"){
+      return`<div class="card" style="margin-bottom:10px"><div class="row" style="gap:6px;margin-bottom:8px"><span class="badge b-purple">Discussão</span></div><div style="font-size:14px;font-weight:600;line-height:1.6;margin-bottom:10px">${ex.prompt}</div><button class="btn-o" style="margin-top:0" onclick="discussInChat('${ex.prompt.replace(/'/g,"\\'")}')"><i class="ti ti-message-circle" style="font-size:15px"></i>Discutir com Tutor ↗</button></div>`
+    }
+    return`<div class="card" style="margin-bottom:10px" id="ex-${i}"><div class="row" style="gap:6px;margin-bottom:8px"><span class="badge ${ex.type==="comprehension"?"b-blue":"b-amber"}">${ex.type==="comprehension"?"Compreensão":"Vocabulário"}</span></div><div style="font-size:14px;font-weight:600;line-height:1.6;margin-bottom:14px">${ex.question}</div>${ex.options.map(o=>`<div class="qa-opt" data-val="${o[0]}" data-exid="${i}" data-correct="${ex.answer}" data-exp="${(ex.explanation||"").replace(/"/g,"&quot;")}" onclick="answerEx(this)">${o}</div>`).join("")}</div>`
+  }).join("")
+}
+
+function answerEx(el){
+  const exId=el.dataset.exid,correct=el.dataset.correct,exp=el.dataset.exp;
+  document.querySelectorAll(`[data-exid="${exId}"]`).forEach(o=>{
+    o.onclick=null;
+    if(o.dataset.val===correct)o.classList.add("correct");
+    else if(o===el&&el.dataset.val!==correct)o.classList.add("wrong")
+  });
+  if(exp){const card=document.getElementById("ex-"+exId);if(card){const d=document.createElement("div");d.style.cssText="font-size:13px;color:var(--gn-txt);background:var(--gn-bg);border-radius:var(--r);padding:8px 10px;margin-top:8px;line-height:1.5";d.textContent=exp;card.appendChild(d)}}
+}
+
+function discussInChat(prompt){
+  showTab("chat");
+  document.getElementById("chat-input").value=prompt;
+  document.getElementById("chat-input").focus()
+}
+
+function switchPodTab(tab){
+  state.podTab=tab;
+  ["transcript","vocab","study"].forEach(t=>{
+    document.getElementById("pod-tab-"+t).style.display=t===tab?"block":"none"
+  });
+  document.querySelectorAll("#pod-tabs .tab-seg-btn").forEach((b,i)=>{
+    b.classList.toggle("on",["transcript","vocab","study"][i]===tab)
+  })
+}
+
+function openPodcastInChat(){
+  if(!state.currentPodcast)return;
+  state.chatContext={type:"podcast",title:state.currentPodcast.title,topics:state.currentPodcast.analysis.topics,summary:state.currentPodcast.analysis.summary};
+  showTab("chat");
+  renderChatContext();
+  addMsg("ai",`I've loaded the podcast **"${state.currentPodcast.title}"** as context. I can answer questions about it, explain specific parts, discuss the topics, or create more exercises. What would you like to explore?`)
+}
+
+function renderChatContext(){
+  const bar=document.getElementById("chat-context-bar");
+  if(!state.chatContext){bar.style.display="none";return}
+  bar.style.display="block";
+  bar.innerHTML=`<div class="row-b"><div class="row" style="gap:6px"><i class="ti ti-microphone" style="font-size:14px"></i><strong>Contexto:</strong> ${state.chatContext.title}</div><button onclick="clearChatContext()" style="background:none;border:none;cursor:pointer;color:var(--pu-txt);font-size:16px;padding:0;line-height:1">×</button></div>`
+}
+
+function clearChatContext(){state.chatContext=null;document.getElementById("chat-context-bar").style.display="none";document.getElementById("chat-quick-actions").innerHTML=""}
+
+function resetPodcast(){
+  document.getElementById("pod-input-area").style.display="block";document.getElementById("pod-study-area").style.display="none";
+  document.getElementById("pod-transcript-input").value="";document.getElementById("pod-title-input").value="";
+  state.currentPodcast=null
+}
+
+function renderHistory(){
+  const podList=document.getElementById("pod-history-list");
+  if(!state.podcasts.length){podList.innerHTML='<div style="font-size:13px;color:var(--txt3);padding:8px 0">Nenhum podcast estudado ainda.</div>'}
+  else{podList.innerHTML=state.podcasts.slice(0,10).map(p=>`<div class="sm row-b" style="cursor:pointer;margin-bottom:8px" onclick="reloadPodcast('${p.id}')"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.title}</div><div style="font-size:12px;color:var(--txt3)">${new Date(p.addedAt).toLocaleDateString("pt-BR")} · ${(p.analysis?.topics||[]).join(", ")}</div></div><i class="ti ti-chevron-right" style="color:var(--txt3);font-size:16px;flex-shrink:0;margin-left:8px"></i></div>`).join("")}
+
+  const txtList=document.getElementById("text-history-list");
+  if(!state.textHistory.length){txtList.innerHTML='<div style="font-size:13px;color:var(--txt3);padding:8px 0">Nenhum texto gerado ainda.</div>'}
+  else{txtList.innerHTML=state.textHistory.slice(0,10).map(t=>`<div class="sm" style="margin-bottom:8px"><div style="font-size:14px;font-weight:600">${t.title}</div><div style="font-size:12px;color:var(--txt3)">${new Date(t.addedAt).toLocaleDateString("pt-BR")} · ${t.topic}</div></div>`).join("")}
+}
+
+function reloadPodcast(id){
+  const pod=state.podcasts.find(p=>p.id==id);if(!pod)return;
+  state.currentPodcast=pod;
+  state.currentArticle={title:pod.title,topic:pod.analysis?.topics?.[0]||"Podcast",text:pod.transcript,words:pod.analysis?.key_vocab||[],isPodcast:true};
+  switchReadMode("podcast");
+  document.getElementById("pod-input-area").style.display="none";document.getElementById("pod-study-area").style.display="block";document.getElementById("pod-analysis-loading").style.display="none";document.getElementById("pod-analysis").style.display="block";
+  document.getElementById("pod-header").innerHTML=`<div style="font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Podcast · histórico</div><div style="font-size:18px;font-weight:700;line-height:1.4;margin-bottom:8px">${pod.title}</div>`;
+  renderPodcastAnalysis(pod.analysis);renderPodcastTranscript(pod.transcript,pod.analysis);renderPodcastVocab(pod.analysis)
+}
+
+// ─── VOCAB / FLASHCARDS ────────────────────────────────────────
+let vocabFilterCurrent="all";
+function filterVocab(f){
+  vocabFilterCurrent=f;
+  document.querySelectorAll("#vocab-filter-chips .chip").forEach(c=>c.classList.toggle("on",c.dataset.filter===f));
+  renderWordsList()
+}
+
+function renderVocab(){
+  const empty=document.getElementById("vocab-empty"),flash=document.getElementById("vocab-flash");
+  if(!state.vocab.length){empty.style.display="block";flash.style.display="none";return}
+  empty.style.display="none";flash.style.display="block";
+  document.getElementById("total-words-count").textContent=state.vocab.length;
+  const due=state.vocab.filter(w=>w.status==="red"||w.status==="amber");
+  const arr=due.length?due:state.vocab,idx=state.fcIdx%arr.length,current=arr[idx];
+  document.getElementById("fc-counter").textContent=`${idx+1} de ${arr.length}`;
+  if(current){
+    document.getElementById("fc-word").textContent=current.word;
+    document.getElementById("fc-word2").textContent=current.word;
+    document.getElementById("fc-def").textContent=current.def||"";
+    document.getElementById("fc-context-hint").textContent=current.fromPodcast?"🎙 Do podcast":"";
+  }
+  document.getElementById("fc-front").style.cssText="display:flex;flex-direction:column";
+  document.getElementById("fc-back").style.display="none";document.getElementById("fc-actions").style.display="none";
+  state.fcFlipped=false;renderWordsList()
+}
+
+function renderWordsList(){
+  const f=vocabFilterCurrent;
+  const words=f==="all"?state.vocab:f==="podcast"?state.vocab.filter(w=>w.fromPodcast):state.vocab.filter(w=>w.status===f);
+  const list=document.getElementById("all-words-list");
+  if(!words.length){list.innerHTML='<div style="font-size:13px;color:var(--txt3);padding:8px 0">Nenhuma palavra nesta categoria.</div>';return}
+  list.innerHTML=words.slice().reverse().map(w=>`<div class="sm row-b" style="margin-bottom:6px"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${w.word}${w.fromPodcast?' <span style="font-size:10px;color:var(--pu)">🎙</span>':""}</div><div style="font-size:12px;color:var(--txt3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px">${(w.def||"").substring(0,65)}</div></div><div style="display:flex;gap:6px;margin-left:8px;flex-shrink:0"><button onclick="updateStatus('${w.word}','red')" style="background:none;border:none;cursor:pointer;font-size:18px;padding:2px">🔴</button><button onclick="updateStatus('${w.word}','amber')" style="background:none;border:none;cursor:pointer;font-size:18px;padding:2px">🟡</button><button onclick="updateStatus('${w.word}','green')" style="background:none;border:none;cursor:pointer;font-size:18px;padding:2px">🟢</button></div></div>`).join("")
+}
+
+function flipCard(){
+  if(state.fcFlipped)return;state.fcFlipped=true;
+  document.getElementById("fc-front").style.display="none";document.getElementById("fc-back").style.display="block";document.getElementById("fc-actions").style.display="block"
+}
+
+function fcAnswer(result){
+  const due=state.vocab.filter(w=>w.status==="red"||w.status==="amber");
+  const arr=due.length?due:state.vocab,current=arr[state.fcIdx%arr.length];
+  if(current&&result==="knew")updateStatus(current.word,"green");
+  state.fcIdx++;renderVocab()
+}
+
+function updateStatus(word,status){
+  const idx=state.vocab.findIndex(w=>w.word===word);
+  if(idx>=0){state.vocab[idx].status=status;persistState();renderVocab();renderHomeTab();showToast("Atualizado!")}
+}
+
+// ─── CHAT + PROFILE ────────────────────────────────────────────
+function initChat(){
+  const msgs=document.getElementById("chat-msgs");if(msgs.children.length>0)return;
+  state.chatHistory=[];
+  addMsg("ai",`Hi! I'm your English tutor. You're at **${state.level}** level, interested in ${state.interests.join(" and ")}. Ask anything, practice conversation, or load a podcast to discuss it! 🎙`)
+}
+
+function buildChatSystemPrompt(){
+  let sys=`You are a warm, encouraging English tutor. Student: ${state.level} CEFR level, interests: ${state.interests.join(", ")}.
+Rules: always respond in English, keep replies concise (2-4 sentences), gently correct grammar mistakes with "(Small correction: ...)", adapt complexity to ${state.level} level, be warm and motivating.`;
+
+  if(state.chatContext?.type==="podcast"){
+    sys+=`\n\nCurrent podcast context: "${state.chatContext.title}". Topics: ${(state.chatContext.topics||[]).join(", ")}. Summary: ${state.chatContext.summary||""}. You can: answer questions about the episode, explain parts of the transcript, simulate a discussion, ask comprehension questions, debate opinions from the podcast, create exercises.`
+  }
+
+  if(state.profile.level){
+    sys+=`\n\nStudent profile: detected level ${state.profile.level}, strengths: ${state.profile.strengths.slice(0,2).join(", ")}, recurring errors: ${state.profile.errors.slice(0,2).join(", ")}. Use this to personalize your responses.`
+  }
+  return sys
+}
+
+let chatLoading=false;
+async function sendChat(){
+  if(chatLoading)return;
+  const input=document.getElementById("chat-input"),text=input.value.trim();if(!text)return;
+  input.value="";input.focus();
+  addMsg("user",text);state.chatHistory.push({role:"user",content:text});
+  chatLoading=true;document.getElementById("send-btn").style.opacity="0.5";
+  const thinking=addMsg("ai",'<div class="loading-dots"><span></span><span></span><span></span></div>',true);
+  const raw=await callClaude(state.chatHistory,buildChatSystemPrompt(),500);
+  thinking.remove();chatLoading=false;document.getElementById("send-btn").style.opacity="1";
+  const reply=raw||"Sorry, couldn't connect. Please try again!";
+  state.chatHistory.push({role:"assistant",content:reply});
+  if(state.chatHistory.length>30)state.chatHistory=state.chatHistory.slice(-30);
+  addMsg("ai",reply);
+  state.profile.conversationCount=(state.profile.conversationCount||0)+1;
+  if(state.profile.conversationCount%5===0)updateProfile(false);
+  persistState()
+}
+
+function addMsg(role,text,isTemp=false){
+  const msgs=document.getElementById("chat-msgs"),d=document.createElement("div");
+  d.className=role==="ai"?"msg-ai":"msg-user";
+  d.innerHTML=text.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d
+}
+
+async function updateProfile(manual=false){
+  if(!state.chatHistory.length)return;
+  if(!manual&&state.profile.updatedAt&&Date.now()-state.profile.updatedAt<300000)return;
+
+  const recentMsgs=state.chatHistory.filter(m=>m.role==="user").slice(-10).map(m=>m.content).join("\n");
+  if(!recentMsgs.trim())return;
+
+  const podTopics=state.podcasts.slice(0,5).map(p=>(p.analysis?.topics||[]).join(", ")).join("; ");
+
+  const sys=`Analyze an English learner's messages and build a linguistic profile. Return ONLY valid JSON (no markdown):
+{"level":"B1","strengths":["strength1","strength2","strength3"],"weaknesses":["area1","area2"],"topics":["topic discussed 1","topic 2","topic 3"],"errors":["error pattern 1","error 2"],"recs":["recommendation 1","recommendation 2","recommendation 3"],"trend":"improving"}
+Student base level: ${state.level}. Podcast topics studied: ${podTopics||"none"}. Analyze the writing style, vocabulary used, grammar patterns, and topics of interest.`;
+
+  const raw=await callClaude([{role:"user",content:"Analyze these student messages:\n"+recentMsgs}],sys,700);
+  if(raw){
+    try{
+      const data=JSON.parse(raw.replace(/```json|```/g,"").trim());
+      Object.assign(state.profile,data,{updatedAt:Date.now()});
+      persistState();
+      if(manual){renderProfile();showToast("Perfil atualizado!")}
+      document.getElementById("stat-detected-level").textContent=state.profile.level||state.level
+    }catch(e){}
+  }
+}
+
+function renderProfile(){
+  const empty=document.getElementById("profile-empty"),content=document.getElementById("profile-content");
+  if(!state.profile.level&&!state.profile.strengths.length){empty.style.display="block";content.style.display="none";return}
+  empty.style.display="none";content.style.display="block";
+  document.getElementById("prof-level").textContent=state.profile.level||state.level;
+  document.getElementById("prof-trend").textContent=state.profile.trend||"Em progresso";
+  document.getElementById("prof-trend").className="badge "+(state.profile.trend==="improving"?"b-green":"b-amber");
+
+  // Skills bars
+  const skills=[["Vocabulário",75],["Gramática",60],["Fluência",55],["Compreensão",70]];
+  document.getElementById("prof-skills").innerHTML=skills.map(([name,pct])=>`<div style="margin-bottom:8px"><div class="row-b" style="margin-bottom:3px"><span style="font-size:12px;color:var(--txt2)">${name}</span><span style="font-size:12px;color:var(--txt3)">${pct}%</span></div><div class="profile-bar"><div class="profile-fill" style="width:${pct}%;background:var(--ac)"></div></div></div>`).join("");
+
+  document.getElementById("prof-strengths").innerHTML=(state.profile.strengths||[]).map(s=>`<div class="insight-row"><div class="insight-dot" style="background:var(--gn)"></div><div style="font-size:13px;color:var(--txt2)">${s}</div></div>`).join("")||'<div style="font-size:13px;color:var(--txt3)">Continue conversando para identificar seus pontos fortes!</div>';
+
+  document.getElementById("prof-weaknesses").innerHTML=(state.profile.weaknesses||[]).map(w=>`<div class="insight-row"><div class="insight-dot" style="background:var(--am)"></div><div style="font-size:13px;color:var(--txt2)">${w}</div></div>`).join("")||'<div style="font-size:13px;color:var(--txt3)">Nenhuma área problemática identificada ainda.</div>';
+
+  document.getElementById("prof-topics").innerHTML=(state.profile.topics||[]).map(t=>`<span class="badge b-gray" style="margin:2px">${t}</span>`).join("")||'<div style="font-size:13px;color:var(--txt3)">Converse mais para identificar seus interesses!</div>';
+
+  document.getElementById("prof-errors").innerHTML=(state.profile.errors||[]).map(e=>`<div class="insight-row"><div class="insight-dot" style="background:var(--rd)"></div><div style="font-size:13px;color:var(--txt2)">${e}</div></div>`).join("")||'<div style="font-size:13px;color:var(--txt3)">Nenhum padrão de erro identificado ainda.</div>';
+
+  document.getElementById("prof-recs").innerHTML=(state.profile.recs||[]).map(r=>`<div class="insight-row"><div class="insight-dot" style="background:var(--ac)"></div><div style="font-size:13px;color:var(--txt2)">${r}</div></div>`).join("")||'<div style="font-size:13px;color:var(--txt3)">Recomendações aparecerão conforme você usa o app.</div>';
+
+  document.getElementById("prof-updated").textContent=state.profile.updatedAt?`Última atualização: ${new Date(state.profile.updatedAt).toLocaleString("pt-BR")}`:"Perfil ainda não analisado"
+}
+
+function resetApp(){
+  if(!confirm("Isso vai redefinir seu progresso. Continuar?"))return;
+  localStorage.removeItem("eai_state");
+  state={level:"B1",interests:["Technology"],vocab:[],placementQs:[],placementAnswers:[],currentQIdx:0,currentWord:null,currentWordEl:null,currentArticle:null,fcIdx:0,fcFlipped:false,fcFilter:"all",chatHistory:[],chatContext:null,podcasts:[],currentPodcast:null,textHistory:[],profile:{level:"",strengths:[],weaknesses:[],topics:[],errors:[],recs:[],updatedAt:null,conversationCount:0},readMode:"text",podTab:"transcript"};
+  showScreen("s-welcome");setupInterestChips()
+}
+
+function showError(id,msg){document.getElementById(id).innerHTML=`<div style="text-align:center;padding:40px 20px"><i class="ti ti-alert-circle" style="font-size:36px;color:var(--rd)"></i><div style="font-size:14px;color:var(--txt3);margin-top:12px;line-height:1.6">${msg}</div></div>`}
+
+loadState();
+</script>
+</body>
+</html>
